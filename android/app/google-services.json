@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "162863340654",
+    "project_id": "frnds-music",
+    "storage_bucket": "frnds-music.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:162863340654:android:45a5247cf15e9c6f93da7f",
+        "android_client_info": {
+          "package_name": "com.example.remote_music_host"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCAbWzu0FiZyOZrlg7xozJNbGQoTdmHPOY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

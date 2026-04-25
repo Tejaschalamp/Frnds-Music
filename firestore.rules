@@ -1,0 +1,76 @@
+# Firestore Security Rules
+# Copy these rules to your Firebase Console -> Firestore Database -> Rules
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ==================== HELPER FUNCTIONS ====================
+    
+    // Check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Check if user owns the document
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    // Check if users are friends (requires reading the user document)
+    function areFriends(userId1, userId2) {
+      return isAuthenticated() && 
+        exists(/databases/$(database)/documents/users/$(userId1)) &&
+        userId2 in get(/databases/$(database)/documents/users/$(userId1)).data.friendIds;
+    }
+    
+    // ==================== USERS COLLECTION ====================
+    // /users/{userId}
+    
+    match /users/{userId} {
+      // Any authenticated user can read user profiles
+      // This is needed for friend search functionality
+      allow read: if isAuthenticated();
+      
+      // Users can only create/update their own profile
+      allow create: if isOwner(userId);
+      
+      // Users can update their own profile
+      // Friends can update friendIds array (for adding/removing each other)
+      allow update: if isOwner(userId) || 
+        (isAuthenticated() && 
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['friendIds']));
+      
+      // Users can only delete their own profile
+      allow delete: if isOwner(userId);
+    }
+    
+    // ==================== PLAY REQUESTS COLLECTION ====================
+    // /play_requests/{listenerId}
+    // Each document represents the latest play request for a listener
+    
+    match /play_requests/{listenerId} {
+      // Listeners can read their own play requests
+      allow read: if isOwner(listenerId);
+      
+      // Friends can send play requests to each other
+      // The sender must be authenticated and be a friend of the listener
+      allow create, update: if isAuthenticated() && 
+        areFriends(listenerId, request.auth.uid) &&
+        request.resource.data.senderId == request.auth.uid &&
+        request.resource.data.trackUri is string &&
+        request.resource.data.timestamp is timestamp;
+      
+      // Listeners can delete their own play requests (cleanup)
+      allow delete: if isOwner(listenerId);
+    }
+    
+    // ==================== SIMPLIFIED RULES (for development) ====================
+    // Uncomment these and comment out the above for easier development
+    // DO NOT USE IN PRODUCTION!
+    
+    // match /{document=**} {
+    //   allow read, write: if isAuthenticated();
+    // }
+  }
+}

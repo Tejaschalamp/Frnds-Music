@@ -1,0 +1,31 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub/
+.pub-cache/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Build outputs
+build/
+coverage/
+
+# IntelliJ / Android Studio
+*.iml
+.idea/
+
+# VS Code workspace state
+.vscode/*.code-snippets
+
+# Android
+android/.gradle/
+android/local.properties
+
+# iOS/macOS generated (safe even if folders don't exist)
+ios/Pods/
+ios/.symlinks/
+macos/Pods/
+macos/.symlinks/
+
+# Logs
+*.log
